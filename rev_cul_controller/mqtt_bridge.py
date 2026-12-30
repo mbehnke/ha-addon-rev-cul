@@ -27,13 +27,14 @@ def env(name, default=""):
 
 
 def find_port() -> str:
+    # uart:true mounts /dev/ttyACM*, not the /dev/serial/by-id symlink
     for p in (
-        "/dev/serial/by-id/usb-busware.de_CUL433-if00",
         "/dev/ttyACM0",
         "/dev/ttyACM1",
         "/dev/ttyUSB0",
+        "/dev/serial/by-id/usb-busware.de_CUL433-if00",
     ):
-        if os.path.exists(p):
+        if os.path.exists(p) and os.access(p, os.R_OK | os.W_OK):
             return p
     return "/dev/ttyACM0"
 
