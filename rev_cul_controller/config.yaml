@@ -10,11 +10,9 @@ arch:
 init: false
 startup: services
 boot: auto
-devices:
-  - /dev/ttyACM0
+uart: true
+usb: true
 apparmor: false
-privileged:
-  - SYS_RAWIO
 options:
   mqtt_host: "core-mosquitto"
   mqtt_port: 1883
