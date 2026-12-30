@@ -1,15 +1,12 @@
-#!/bin/sh
+#!/usr/bin/with-contenv bashio
 set -e
 
-OPTS=/data/options.json
-if [ -f "$OPTS" ]; then
-  export MQTT_HOST=$(jq -r '.mqtt_host // "core-mosquitto"' "$OPTS")
-  export MQTT_PORT=$(jq -r '.mqtt_port // 1883' "$OPTS")
-  export MQTT_USER=$(jq -r '.mqtt_user // ""' "$OPTS")
-  export MQTT_PASS=$(jq -r '.mqtt_password // ""' "$OPTS")
-  export REV_ADDRESS=$(jq -r '.rev_address // "A2"' "$OPTS")
-  export REV_PULSE=$(jq -r '.rev_pulse // 350' "$OPTS")
-  export REV_REPEAT=$(jq -r '.rev_repeat // 10' "$OPTS")
-fi
+export MQTT_HOST=$(bashio::config 'mqtt_host')
+export MQTT_PORT=$(bashio::config 'mqtt_port')
+export MQTT_USER=$(bashio::config 'mqtt_user')
+export MQTT_PASS=$(bashio::config 'mqtt_password')
+export REV_ADDRESS=$(bashio::config 'rev_address')
+export REV_PULSE=$(bashio::config 'rev_pulse')
+export REV_REPEAT=$(bashio::config 'rev_repeat')
 
 exec python3 /app/mqtt_bridge.py
