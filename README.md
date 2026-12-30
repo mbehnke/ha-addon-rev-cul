@@ -36,25 +36,55 @@ additional gateway software (no FHEM, no RFlink).
 
 ## Installation
 
+### Prerequisites
+
+- Home Assistant **OS** or **Supervised** (with the Supervisor — the add-on
+  store is not available on a plain container install).
+- A **Busware CUL V3** (433 MHz, a-culfw) connected to a USB port.
+- The **MQTT** integration enabled and connected to a broker (the built-in
+  **Mosquitto** add-on works out of the box).
+
+### Add the repository
+
 1. In Home Assistant, open **Settings → Add-ons → Add-on Store**.
-2. Open the ⋮ menu and select **Repositories**.
-3. Add this repository URL:
+2. Open the **⋮** menu (top right) and select **Repositories**.
+3. Paste this URL and confirm:
 
    ```
    https://github.com/mbehnke/ha-addon-rev-cul
    ```
 
-4. Install the **REV CUL Controller** add-on.
-5. Grant the USB device to the add-on:
-   **Settings → System → Hardware → All hardware** → select the
-   `busware.de CUL433` (`ttyACM0`) device → **Use with add-ons**.
-6. Configure the options below and **Start** the add-on.
+4. The store now lists **REV CUL Controller** under the new repository.
 
-> The container needs direct access to the serial device. The add-on requests
-> `uart`/`usb` access and disables AppArmor for the `/dev/ttyACM0` device path.
-> Step 5 (hardware assignment) is required for the device to be mounted.
+### Install the add-on
+
+5. Select **REV CUL Controller** and click **Install** (this builds the image,
+   which may take a minute).
+6. Configure the options (see **Configuration** below).
+
+### Grant USB access
+
+7. Open **Settings → System → Hardware → All hardware**.
+8. Find the `busware.de CUL433` device (serial port `ttyACM0`).
+9. Select it and choose **Use with add-ons**, then enable it for
+   **REV CUL Controller**.
+
+   > This step is required: without it the container cannot open `/dev/ttyACM0`
+   > and logs `could not open port … Operation not permitted`.
+
+### Start and verify
+
+10. Return to the add-on, click **Start**, and open the **Log** tab.
+11. Confirm the log shows `Connected to MQTT …` (see **Verification checklist**).
+
+> **Note on the two devices:** Home Assistant creates an *add-on device*
+> (model “Home Assistant App”) automatically — it has no entities. The actual
+> switch lives on a separate *MQTT device* (model “Busware CUL V3”) created via
+> discovery. See **Verification checklist**.
 
 ## Configuration
+
+### Connection
 
 | Option | Default | Description |
 |---|---|---|
@@ -62,9 +92,31 @@ additional gateway software (no FHEM, no RFlink).
 | `mqtt_port` | `1883` | MQTT broker port |
 | `mqtt_user` | *(empty)* | MQTT username |
 | `mqtt_password` | *(empty)* | MQTT password |
+| `mqtt_keepalive` | `30` | MQTT keepalive interval in seconds |
+| `mqtt_qos` | `1` | MQTT QoS for commands/state (0, 1, or 2) |
+
+### Radio
+
+| Option | Default | Description |
+|---|---|---|
 | `rev_address` | `A2` | Socket address: group `A`–`D` + channel `1`–`3` |
 | `rev_pulse` | `350` | Base pulse in µs (a-culfw default is 420) |
 | `rev_repeat` | `10` | Transmissions per command |
+
+### Entity / device
+
+| Option | Default | Description |
+|---|---|---|
+| `entity_name` | `REV Steckdose <addr>` | Switch entity name (empty = default) |
+| `device_name` | `REV CUL Controller` | MQTT device name |
+| `icon` | `mdi:power-socket-eu` | Entity icon (MDI name) |
+| `state_retain` | `false` | Retain the optimistic state topic |
+
+### Behaviour
+
+| Option | Default | Description |
+|---|---|---|
+| `log_level` | `info` | Log verbosity: `debug`, `info`, `warning`, `error` |
 
 ## MQTT topics
 
@@ -81,11 +133,13 @@ additional gateway software (no FHEM, no RFlink).
 After starting the add-on, confirm the following:
 
 - [ ] Add-on state is `started` (no `error` in the Supervisor log).
-- [ ] Logs show `connected core-mosquitto:1883 … port=/dev/ttyACM0`.
-- [ ] A device named **REV CUL Controller** appears under
-      **Settings → Devices & Services → MQTT**.
+- [ ] Logs show `Connected to MQTT <host>:<port> (topic home/rev/<addr>/set)`.
+- [ ] Logs show `Published MQTT discovery for <addr>`.
+- [ ] A device named **REV CUL Controller** (model *Busware CUL V3*) appears
+      under **Settings → Devices & Services → MQTT**.
 - [ ] A switch entity `switch.rev_cul_controller_rev_steckdose_<addr>` exists.
-- [ ] Toggling the switch makes the socket physically click (relay audible).
+- [ ] Toggling the switch logs `Sent <addr> -> ON (resp is1FFFF1F00010)` and the
+      socket physically clicks (relay audible).
 
 If the socket does not switch, see Troubleshooting below.
 

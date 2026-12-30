@@ -1,5 +1,5 @@
 name: "REV CUL Controller"
-version: "0.2.0"
+version: "0.3.0"
 slug: "rev_cul_controller"
 description: "Steuert REV 008342 Funksteckdosen ueber Busware CUL V3 (a-culfw)"
 url: "https://github.com/mbehnke/ha-addon-rev-cul"
@@ -21,6 +21,13 @@ options:
   rev_address: "A2"
   rev_pulse: 350
   rev_repeat: 10
+  log_level: "info"
+  mqtt_keepalive: 30
+  mqtt_qos: 1
+  state_retain: false
+  entity_name: ""
+  device_name: "REV CUL Controller"
+  icon: "mdi:power-socket-eu"
 schema:
   mqtt_host: str
   mqtt_port: int
@@ -29,3 +36,10 @@ schema:
   rev_address: str
   rev_pulse: int
   rev_repeat: int
+  log_level: list(debug|info|warning|error)
+  mqtt_keepalive: int
+  mqtt_qos: int(0,1,2)
+  state_retain: bool
+  entity_name: str
+  device_name: str
+  icon: str
