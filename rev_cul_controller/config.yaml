@@ -12,6 +12,7 @@ startup: services
 boot: auto
 devices:
   - /dev/ttyACM0
+apparmor: false
 options:
   mqtt_host: "core-mosquitto"
   mqtt_port: 1883
