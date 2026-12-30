@@ -1,0 +1,27 @@
+name: "REV CUL Controller"
+version: "0.1.0"
+slug: "rev_cul_controller"
+description: "Steuert REV 008342 Funksteckdosen ueber Busware CUL V3 (a-culfw)"
+arch:
+  - aarch64
+  - amd64
+  - armv7
+startup: services
+boot: auto
+usb: true
+options:
+  mqtt_host: "core-mosquitto"
+  mqtt_port: 1883
+  mqtt_user: ""
+  mqtt_password: ""
+  rev_address: "A2"
+  rev_pulse: 350
+  rev_repeat: 10
+schema:
+  mqtt_host: str
+  mqtt_port: int
+  mqtt_user: str
+  mqtt_password: password
+  rev_address: str
+  rev_pulse: int
+  rev_repeat: int
