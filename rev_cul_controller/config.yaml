@@ -1,5 +1,5 @@
 name: "REV CUL Controller"
-version: "0.1.0"
+version: "0.2.0"
 slug: "rev_cul_controller"
 description: "Steuert REV 008342 Funksteckdosen ueber Busware CUL V3 (a-culfw)"
 url: "https://github.com/mbehnke/ha-addon-rev-cul"
