@@ -1,16 +1,11 @@
-ARG BUILD_FROM=ghcr.io/home-assistant/base:3.23
-FROM ${BUILD_FROM}
+FROM python:3.13-alpine
 
-RUN apk add --no-cache python3 py3-pip jq
+RUN apk add --no-cache jq
 
 WORKDIR /app
 COPY requirements.txt ./
-RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
-COPY mqtt_bridge.py protocols.py ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY mqtt_bridge.py protocols.py run.sh ./
+RUN chmod +x run.sh
 
-COPY rootfs /
-
-LABEL \
-    org.opencontainers.image.title="REV CUL Controller" \
-    org.opencontainers.image.description="Steuert REV 008342 Funksteckdosen ueber Busware CUL V3" \
-    org.opencontainers.image.source="https://github.com/mbehnke/ha-addon-rev-cul"
+CMD ["./run.sh"]
